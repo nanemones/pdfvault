@@ -5,7 +5,8 @@
 PDFVault runs **100% locally in your browser** using WebAssembly/JS (`pdf-lib`). Zero cloud uploads, zero tracking, zero monthly subscriptions.
 
 - **Use instantly in any browser (no install required)**: https://nanemones.github.io/pdfvault/
-- **Firefox / Chrome Extension**: Works completely offline with minimal `storage`-only permission.
+- **Firefox Extension**: **[Install Free on Firefox Add-ons](https://addons.mozilla.org/addon/pdfvault-offline-pdf-toolkit/)**
+- **Chrome / Edge / Brave ZIP**: Download from [GitHub Releases](https://github.com/nanemones/pdfvault/releases).
 
 ## Free vs Pro ($14.99 One-Time — Replaces $15/mo Subscriptions)
 
