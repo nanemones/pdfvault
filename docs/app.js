@@ -94,13 +94,16 @@
   }
 
   // Tab switching
+  function selectTab(target) {
+    if (!els.panels[target]) return
+    els.tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === target))
+    Object.entries(els.panels).forEach(([k, p]) => p.classList.toggle("hidden", k !== target))
+  }
   els.tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const target = tab.dataset.tab
-      els.tabs.forEach((t) => t.classList.toggle("active", t === tab))
-      Object.entries(els.panels).forEach(([k, p]) => p.classList.toggle("hidden", k !== target))
-    })
+    tab.addEventListener("click", () => selectTab(tab.dataset.tab))
   })
+  const initialTab = new URLSearchParams(window.location.search).get("tab")
+  if (initialTab) selectTab(initialTab)
 
   // Merge UI
   function renderMergeList() {
