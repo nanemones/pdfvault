@@ -104,6 +104,66 @@
     return await doc.save()
   }
 
+  async function deletePages(PDFLib, bytes, rangeStr) {
+    const src = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true })
+    const total = src.getPageCount()
+    const toDelete = new Set(parsePageRanges(rangeStr, total))
+    const keepIndices = []
+    for (let i = 0; i < total; i++) {
+      if (!toDelete.has(i)) keepIndices.push(i)
+    }
+    if (keepIndices.length === 0) {
+      throw new Error("Cannot delete every page in the PDF.")
+    }
+    const out = await PDFLib.PDFDocument.create()
+    const copied = await out.copyPages(src, keepIndices)
+    for (const page of copied) out.addPage(page)
+    return { bytes: await out.save(), remainingCount: keepIndices.length, deletedCount: total - keepIndices.length }
+  }
+
+  async function addPageNumbers(PDFLib, bytes, options = {}) {
+    const format = options.format || "x-of-n" // "x-of-n" | "number"
+    const position = options.position || "bottom-center" // "bottom-center" | "bottom-right"
+    const fontSize = Number(options.fontSize ?? 11)
+
+    const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true })
+    const font = await doc.embedFont(PDFLib.StandardFonts.Helvetica)
+    const pages = doc.getPages()
+    const total = pages.length
+
+    pages.forEach((page, idx) => {
+      const { width } = page.getSize()
+      const label = format === "number" ? `${idx + 1}` : `Page ${idx + 1} of ${total}`
+      const textWidth = font.widthOfTextAtSize(label, fontSize)
+      const x = position === "bottom-right" ? Math.max(24, width - textWidth - 36) : Math.max(24, (width - textWidth) / 2)
+      page.drawText(label, {
+        x,
+        y: 22,
+        size: fontSize,
+        font,
+        color: PDFLib.rgb(0.25, 0.25, 0.25),
+      })
+    })
+    return await doc.save()
+  }
+
+  async function stripMetadata(PDFLib, bytes) {
+    const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true })
+    const before = {
+      title: doc.getTitle() || "",
+      author: doc.getAuthor() || "",
+      creator: doc.getCreator() || "",
+      producer: doc.getProducer() || "",
+    }
+    doc.setTitle("")
+    doc.setAuthor("")
+    doc.setSubject("")
+    doc.setKeywords([])
+    doc.setCreator("")
+    doc.setProducer("")
+    return { bytes: await doc.save(), before, pageCount: doc.getPageCount() }
+  }
+
   const api = {
     parsePageRanges,
     mergePdfs,
@@ -111,6 +171,9 @@
     rotatePdf,
     watermarkPdf,
     imagesToPdf,
+    deletePages,
+    addPageNumbers,
+    stripMetadata,
   }
 
   globalScope.PDFVaultOps = api

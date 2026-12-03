@@ -27,6 +27,9 @@
       <button class="tab active" data-tab="merge" type="button">Merge PDFs</button>
       <button class="tab" data-tab="split" type="button">Split / Extract</button>
       <button class="tab" data-tab="rotate" type="button">Rotate Pages</button>
+      <button class="tab" data-tab="delete" type="button">Delete Pages <span class="pro-tag">PRO</span></button>
+      <button class="tab" data-tab="numbers" type="button">Page Numbers <span class="pro-tag">PRO</span></button>
+      <button class="tab" data-tab="metadata" type="button">Strip Metadata</button>
       <button class="tab" data-tab="watermark" type="button">Watermark <span class="pro-tag">PRO</span></button>
       <button class="tab" data-tab="images" type="button">Images → PDF <span class="pro-tag">PRO</span></button>
     </nav>
@@ -80,6 +83,54 @@
         </select>
       </div>
       <button id="btn-rotate-run" class="btn btn-primary" type="button">Rotate &amp; Download PDF</button>
+    </section>
+
+    <!-- DELETE PAGES PANEL -->
+    <section id="panel-delete" class="panel hidden">
+      <h2>Delete / Remove PDF Pages <span class="pro-tag">PRO</span></h2>
+      <p class="hint">Remove blank pages, cover sheets, or sensitive appendices completely offline (e.g. <code>2, 5-7</code>).</p>
+      <label class="dropzone">
+        <input id="del-input" type="file" accept="application/pdf" />
+        <span id="del-file-label">Click to choose 1 PDF file</span>
+      </label>
+      <div class="field-row">
+        <label for="del-range">Pages to delete:</label>
+        <input id="del-range" class="input" type="text" placeholder="e.g. 1, 4-6" value="1" />
+      </div>
+      <button id="btn-del-run" class="btn btn-primary" type="button">Delete Pages &amp; Download PDF</button>
+    </section>
+
+    <!-- PAGE NUMBERS PANEL -->
+    <section id="panel-numbers" class="panel hidden">
+      <h2>Add Page Numbers to PDF <span class="pro-tag">PRO</span></h2>
+      <p class="hint">Stamp clean page numbers on theses, legal briefs, and reports locally in 1 click.</p>
+      <label class="dropzone">
+        <input id="num-input" type="file" accept="application/pdf" />
+        <span id="num-file-label">Click to choose 1 PDF file</span>
+      </label>
+      <div class="field-row">
+        <label for="num-format">Number format:</label>
+        <select id="num-format" class="input">
+          <option value="x-of-n">Page 1 of N</option>
+          <option value="number">1, 2, 3...</option>
+        </select>
+        <select id="num-pos" class="input">
+          <option value="bottom-center">Bottom Center</option>
+          <option value="bottom-right">Bottom Right</option>
+        </select>
+      </div>
+      <button id="btn-num-run" class="btn btn-primary" type="button">Add Page Numbers &amp; Download</button>
+    </section>
+
+    <!-- STRIP METADATA PANEL -->
+    <section id="panel-metadata" class="panel hidden">
+      <h2>Strip Hidden PDF Metadata (Free)</h2>
+      <p class="hint">Scrub hidden Author, Title, Creator, and Producer tags before sharing resumes or contracts.</p>
+      <label class="dropzone">
+        <input id="meta-input" type="file" accept="application/pdf" />
+        <span id="meta-file-label">Click to choose 1 PDF file</span>
+      </label>
+      <button id="btn-meta-run" class="btn btn-primary" type="button">Scrub Metadata &amp; Download Clean PDF</button>
     </section>
 
     <!-- WATERMARK PANEL -->

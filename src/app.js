@@ -8,6 +8,9 @@
     rotateFile: null,
     wmFile: null,
     imgFiles: [],
+    delFile: null,
+    numFile: null,
+    metaFile: null,
   }
 
   const els = {
@@ -19,6 +22,9 @@
       merge: document.getElementById("panel-merge"),
       split: document.getElementById("panel-split"),
       rotate: document.getElementById("panel-rotate"),
+      delete: document.getElementById("panel-delete"),
+      numbers: document.getElementById("panel-numbers"),
+      metadata: document.getElementById("panel-metadata"),
       watermark: document.getElementById("panel-watermark"),
       images: document.getElementById("panel-images"),
     },
@@ -41,6 +47,18 @@
     imgInput: document.getElementById("img-input"),
     imgList: document.getElementById("img-list"),
     btnImgRun: document.getElementById("btn-img-run"),
+    delInput: document.getElementById("del-input"),
+    delFileLabel: document.getElementById("del-file-label"),
+    delRange: document.getElementById("del-range"),
+    btnDelRun: document.getElementById("btn-del-run"),
+    numInput: document.getElementById("num-input"),
+    numFileLabel: document.getElementById("num-file-label"),
+    numFormat: document.getElementById("num-format"),
+    numPos: document.getElementById("num-pos"),
+    btnNumRun: document.getElementById("btn-num-run"),
+    metaInput: document.getElementById("meta-input"),
+    metaFileLabel: document.getElementById("meta-file-label"),
+    btnMetaRun: document.getElementById("btn-meta-run"),
     proBox: document.getElementById("pro-box"),
     proActiveBox: document.getElementById("pro-active-box"),
     licenseInput: document.getElementById("license-input"),
@@ -94,13 +112,16 @@
   }
 
   // Tab switching
+  function selectTab(target) {
+    if (!els.panels[target]) return
+    els.tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === target))
+    Object.entries(els.panels).forEach(([k, p]) => p.classList.toggle("hidden", k !== target))
+  }
   els.tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const target = tab.dataset.tab
-      els.tabs.forEach((t) => t.classList.toggle("active", t === tab))
-      Object.entries(els.panels).forEach(([k, p]) => p.classList.toggle("hidden", k !== target))
-    })
+    tab.addEventListener("click", () => selectTab(tab.dataset.tab))
   })
+  const initialTab = new URLSearchParams(window.location.search).get("tab")
+  if (initialTab) selectTab(initialTab)
 
   // Merge UI
   function renderMergeList() {
@@ -278,6 +299,56 @@
     } catch (err) {
       showToast(err.message, true)
     }
+  })
+
+  // Delete Pages UI (Pro)
+  els.delInput?.addEventListener("change", () => {
+    state.delFile = els.delInput.files?.[0] || null
+    els.delFileLabel.textContent = state.delFile ? state.delFile.name : "Click to choose 1 PDF file"
+  })
+  els.btnDelRun?.addEventListener("click", async () => {
+    if (!requirePro("Deleting PDF pages")) return
+    if (!state.delFile) { showToast("Please choose a PDF file first.", true); return }
+    try {
+      const buf = await state.delFile.arrayBuffer()
+      const res = await PDFVaultOps.deletePages(window.PDFLib, buf, els.delRange.value)
+      downloadPdf(res.bytes, `trimmed-${state.delFile.name}`)
+      showToast(`Deleted ${res.deletedCount} page(s); ${res.remainingCount} remaining!`)
+    } catch (err) { showToast(err.message, true) }
+  })
+
+  // Page Numbers UI (Pro)
+  els.numInput?.addEventListener("change", () => {
+    state.numFile = els.numInput.files?.[0] || null
+    els.numFileLabel.textContent = state.numFile ? state.numFile.name : "Click to choose 1 PDF file"
+  })
+  els.btnNumRun?.addEventListener("click", async () => {
+    if (!requirePro("Adding PDF page numbers")) return
+    if (!state.numFile) { showToast("Please choose a PDF file first.", true); return }
+    try {
+      const buf = await state.numFile.arrayBuffer()
+      const bytes = await PDFVaultOps.addPageNumbers(window.PDFLib, buf, {
+        format: els.numFormat.value,
+        position: els.numPos.value,
+      })
+      downloadPdf(bytes, `numbered-${state.numFile.name}`)
+      showToast("Added page numbers offline!")
+    } catch (err) { showToast(err.message, true) }
+  })
+
+  // Strip Metadata UI (Free)
+  els.metaInput?.addEventListener("change", () => {
+    state.metaFile = els.metaInput.files?.[0] || null
+    els.metaFileLabel.textContent = state.metaFile ? state.metaFile.name : "Click to choose 1 PDF file"
+  })
+  els.btnMetaRun?.addEventListener("click", async () => {
+    if (!state.metaFile) { showToast("Please choose a PDF file first.", true); return }
+    try {
+      const buf = await state.metaFile.arrayBuffer()
+      const res = await PDFVaultOps.stripMetadata(window.PDFLib, buf)
+      downloadPdf(res.bytes, `clean-${state.metaFile.name}`)
+      showToast(`Stripped metadata from ${res.pageCount} page(s) offline!`)
+    } catch (err) { showToast(err.message, true) }
   })
 
   // License activation

@@ -50,6 +50,36 @@ describe("PDFVault Core Operations (Real pdf-lib)", () => {
     expect(loaded.getPageCount()).toBe(2)
     expect(stamped.length).toBeGreaterThan(docBytes.length)
   })
+
+  test("deletePages removes specified pages cleanly", async () => {
+    const docBytes = await makeDummyPdf(5)
+    const res = await ops.deletePages(PDFLib, docBytes, "2, 4-5")
+    expect(res.deletedCount).toBe(3)
+    expect(res.remainingCount).toBe(2)
+    const loaded = await PDFLib.PDFDocument.load(res.bytes)
+    expect(loaded.getPageCount()).toBe(2)
+  })
+
+  test("addPageNumbers stamps page numbers on every page", async () => {
+    const docBytes = await makeDummyPdf(3)
+    const numbered = await ops.addPageNumbers(PDFLib, docBytes, { format: "x-of-n", position: "bottom-center" })
+    const loaded = await PDFLib.PDFDocument.load(numbered)
+    expect(loaded.getPageCount()).toBe(3)
+    expect(numbered.length).toBeGreaterThan(docBytes.length)
+  })
+
+  test("stripMetadata clears Author, Title, Creator, and Producer", async () => {
+    const doc = await PDFLib.PDFDocument.create()
+    doc.addPage([400, 600])
+    doc.setAuthor("Secret Name")
+    doc.setTitle("Confidential Doc")
+    const raw = await doc.save()
+    const res = await ops.stripMetadata(PDFLib, raw)
+    expect(res.before.author).toBe("Secret Name")
+    const cleaned = await PDFLib.PDFDocument.load(res.bytes)
+    expect(cleaned.getAuthor() || "").toBe("")
+    expect(cleaned.getTitle() || "").toBe("")
+  })
 })
 
 describe("PDFVault License Verifier", () => {
